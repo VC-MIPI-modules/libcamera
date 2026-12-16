@@ -15,16 +15,16 @@ using namespace RPiController;
 class CamHelperImx678 : public CamHelper
 {
 public:
-	CamHelperImx678();
+	CamHelperImx678(int frameIntegrationDiff = defaultFrameIntegrationDiff);
 	uint32_t gainCode(double gain) const override;
 	double gain(uint32_t gainCode) const override;
 
 private:
 	/*
 	 * Smallest difference between the frame length and integration time,
-	 * in units of lines.
+	 * in units of lines (SHR minimum of the sensor).
 	 */
-	static constexpr int frameIntegrationDiff = 4;
+	static constexpr int defaultFrameIntegrationDiff = 4;
 };
 
 /*
@@ -32,7 +32,7 @@ private:
  * the "unicam parser" which works by counting frames.
  */
 
-CamHelperImx678::CamHelperImx678()
+CamHelperImx678::CamHelperImx678(int frameIntegrationDiff)
 	: CamHelper({}, frameIntegrationDiff)
 {
 }
@@ -53,4 +53,16 @@ static CamHelper *create()
 	return new CamHelperImx678();
 }
 
+/* IMX676: SHR minimum is 8 lines (exposure in steps of 2 lines) */
+static CamHelper *createImx676()
+{
+	return new CamHelperImx678(8);
+}
+
+/*
+ * Further Sony Starvis 2 sensors of the sony-starvis2 driver (blueline
+ * starvis2 package) with the same gain coding as the IMX678.
+ */
 static RegisterCamHelper reg("imx678", &create);
+static RegisterCamHelper reg676("imx676", &createImx676);
+static RegisterCamHelper reg832("imx832", &create);
